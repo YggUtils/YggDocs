@@ -1,0 +1,42 @@
+---
+title: Runtime reference
+description: Reference the files, process arguments, and exit behavior used by YggUtils.
+icon: FileCode
+---
+
+This page describes implementation details for operators who need to understand how YggUtils launches and supervises the server.
+
+## Files in the working directory
+
+| Path | Purpose |
+| --- | --- |
+| `YggUtils.yml` | Configuration file, created with example values when missing. |
+| `meta/authlibinjector.jar` | Authlib-injector 1.2.8, downloaded when missing or empty. |
+| The configured `serverfile` | Server JAR path. Relative paths are resolved from the working directory. |
+
+YggUtils does not create a server output log file or modify Minecraft world, properties, plugin, or mod files.
+
+## Child process command
+
+YggUtils starts a child process with the equivalent of:
+
+```bash title="Arguments used by YggUtils"
+java -javaagent:meta/authlibinjector.jar=<authserver> -jar <serverfile> nogui
+```
+
+The `authserver` and `serverfile` placeholders are replaced with the configured values. The `nogui` argument is always appended. Standard error is redirected into standard output, which YggUtils prints to its own console.
+
+The `java` executable is resolved from `PATH`. YggUtils does not pass its own JVM arguments to the child process and does not provide a config field for additional server JVM arguments.
+
+## Exit behavior
+
+| Condition | YggUtils behavior |
+| --- | --- |
+| Config file is missing | Generate it and return from startup. |
+| Config has empty or generated example values | Print a message and return from startup. |
+| Configured server path is missing | Print an error and return from startup. |
+| Authlib-injector download fails | Print an error and exit with code `1`. |
+| Server process exits with code `0` | Stop the restart loop and exit. |
+| Server process exits with a non-zero code | Print the code, wait three seconds, then launch it again. |
+
+The wrapper does not translate server exit codes into other codes; only whether the server returned `0` affects the restart loop.

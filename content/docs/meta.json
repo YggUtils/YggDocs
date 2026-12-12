@@ -10,6 +10,10 @@
     "configuration",
     "---Common tasks---",
     "authentication",
-    "running-server"
+    "running-server",
+    "---Troubleshooting---",
+    "troubleshooting",
+    "---Advanced---",
+    "advanced"
   ]
 }

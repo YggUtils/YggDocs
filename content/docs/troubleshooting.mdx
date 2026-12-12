@@ -1,0 +1,44 @@
+---
+title: Troubleshooting
+description: Fix common YggUtils startup problems involving Java, configuration, downloads, and server files.
+icon: CircleHelp
+---
+
+## YggUtils creates a config and exits
+
+This is expected when `YggUtils.yml` is missing. Open the generated file, replace both example values, and run YggUtils again:
+
+```yaml title="Replace the generated values"
+authserver: https://auth.example.com
+serverfile: example.jar
+```
+
+Set `authserver` to your authentication service URL and `serverfile` to the server JAR path. YggUtils also exits if either generated example value remains.
+
+## `Server JAR not found`
+
+YggUtils resolves relative `serverfile` paths from the working directory. Start it from the directory you expect, then confirm that the configured file exists there. For example, if you run YggUtils from `server/`, use `paper.jar` for `server/paper.jar`; use `jars/paper.jar` if it is in `server/jars/`.
+
+The existence check does not verify that the file is a working Minecraft server JAR.
+
+## Authlib-injector download fails
+
+YggUtils downloads the agent from a GitHub release when `meta/authlibinjector.jar` is missing or empty. Check that the host can reach GitHub and that it has permission to create files in the working directory. A failed download stops YggUtils with an error.
+
+The download is attempted before YggUtils reads the config, including on the run that creates `YggUtils.yml`.
+
+## `java` is unavailable or the server will not launch
+
+YggUtils starts the server by running the command `java`. Install a Java runtime and make sure `java` is available on `PATH` in the environment that starts YggUtils. The wrapper is built for Java 17; a Minecraft server may require a newer Java version.
+
+The wrapper does not expose a setting for choosing a different Java executable or adding server JVM flags. Check your hosting panel's Java configuration if the required runtime is not being used.
+
+## The server restarts repeatedly
+
+A server exit code other than `0` makes YggUtils wait three seconds and try again. Read the server output immediately before the restart and resolve the server's error; the wrapper does not interpret Minecraft errors.
+
+## Custom authentication is rejected
+
+Confirm that the configured URL belongs to a running service compatible with authlib-injector and is reachable from the server host. YggUtils passes the URL through; it does not test or repair the service configuration.
+
+For the config fields and startup checks, see [Configuration](/docs/configuration).

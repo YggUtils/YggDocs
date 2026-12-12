@@ -27,8 +27,13 @@ YggUtils is **not** an authentication service. You need to provide one separatel
   <Card title="Run and stop the server" href="/docs/running-server">
     Use the console, stop normally, and understand automatic restarts.
   </Card>
+  <Card title="Troubleshoot startup" href="/docs/troubleshooting">
+    Resolve common config, Java, download, and server-file problems.
+  </Card>
 </Cards>
 
 ## What happens when you run it
 
 YggUtils downloads authlib-injector if its local agent file is missing, reads `YggUtils.yml`, and launches the configured server JAR as a child Java process. It passes server console input through and prints server output to the same console. A non-zero server exit causes a restart after three seconds.
+
+See [advanced runtime details](/docs/advanced/runtime-reference) for exact paths, launch arguments, and exit behavior.
