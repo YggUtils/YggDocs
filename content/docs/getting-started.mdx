@@ -1,76 +1,73 @@
 ---
-title: Getting Started
-description: Set up and run YggUtils for the first time in under five minutes.
+title: Quickstart
+description: Install YggUtils, configure your server JAR and authentication URL, and start your server.
 icon: Rocket
 ---
 
-## Prerequisites
+## Before you start
 
-Before you begin, make sure you have:
+- Install **Java 17 or newer**. The `java` command must be available both when you start YggUtils and when it launches the server.
+- Have the Minecraft server JAR you intend to run.
+- Have the URL for a Yggdrasil-compatible authentication service supported by authlib-injector. YggUtils does not provide or host that service.
+- Make sure the machine can download authlib-injector from GitHub on its first run.
 
-- **Java** installed — use the same version your Minecraft server JAR requires
-- Your Minecraft server **`.jar` file** present in the directory you'll run YggUtils from
-- A **Yggdrasil-compatible authentication server URL**
+## Set up and launch
 
-## Installation
+<Steps>
+  <Step>
+    ### Download YggUtils
 
-Download the latest `YggUtils.jar` from the [GitHub releases page](https://github.com/YggUtils/YggUtils/releases) and place it in the same directory as your server JAR.
+    Download `YggUtils.jar` from the [YggUtils releases](https://github.com/YggUtils/YggUtils/releases) and place it in the directory from which you intend to run the server.
+  </Step>
+  <Step>
+    ### Put the server JAR in the same directory
 
-Your folder should look like this:
+    For example:
 
-```
-/server
-├── YggUtils.jar
-├── server.jar
-├── server.properties
-└── ...
-```
+    ```text
+    server/
+    ├── YggUtils.jar
+    └── paper.jar
+    ```
 
-## Setup
+    The `serverfile` setting can also refer to a path relative to this working directory.
+  </Step>
+  <Step>
+    ### Run YggUtils once
 
-<div className="fd-steps">
+    ```bash title="Create the initial configuration"
+    java -jar YggUtils.jar
+    ```
 
-### Generate the config
+    If `YggUtils.yml` does not exist, YggUtils creates it with example values and exits. On this first run it also downloads authlib-injector into `meta/authlibinjector.jar`.
+  </Step>
+  <Step>
+    ### Edit `YggUtils.yml`
 
-Run YggUtils once. Since no config exists yet, it will generate `YggUtils.yml` and exit immediately.
+    Replace both example values with your authentication service URL and server JAR filename:
 
-```bash
-java -jar YggUtils.jar
-```
+    ```yaml title="YggUtils.yml"
+    authserver: https://auth.example.com
+    serverfile: paper.jar
+    ```
 
-You'll see:
+    See [Configuration](/docs/configuration) for details.
+  </Step>
+  <Step>
+    ### Start the server
 
-```
-[YggUtils] No configuration found. A default config has been generated: YggUtils.yml
-[YggUtils] Please fill in 'authserver' and 'serverfile' before running again.
-```
+    Run the same command again from the directory containing `YggUtils.yml`:
 
-### Edit the config
+    ```bash title="Start YggUtils and the configured server"
+    java -jar YggUtils.jar
+    ```
 
-Open `YggUtils.yml` and fill in both fields:
+    Server output appears in this console. Enter server commands here; use `stop` to shut down normally.
+  </Step>
+</Steps>
 
-```yaml
-authserver: https://your.auth.server
-serverfile: server.jar
-```
-
-| Field | Description |
-|---|---|
-| `authserver` | Root URL of your Yggdrasil-compatible authentication server |
-| `serverfile` | Filename of your Minecraft server JAR, relative to the working directory |
-
-### Start the server
-
-Run YggUtils again. It will silently launch your server with authlib-injector attached.
-
-```bash
-java -jar YggUtils.jar
-```
-
-All server output passes through to your console exactly as normal.
-
-</div>
-
-<Callout title="Warning" type="warn">
-  If either `authserver` or `serverfile` is left unchanged in the config, YggUtils will print a warning and exit without starting the server.
+<Callout type="warn" title="Replace both example values">
+  The generated config uses `https://auth.example.com` and `example.jar`. YggUtils refuses to start while either default value remains. The server JAR path must also exist.
 </Callout>
+
+If YggUtils does not start, see [Troubleshooting](/docs/troubleshooting).

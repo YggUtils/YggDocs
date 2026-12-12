@@ -1,0 +1,36 @@
+---
+title: Connect a custom authentication service
+description: Configure YggUtils to run authlib-injector with a compatible Yggdrasil authentication service.
+icon: ShieldCheck
+---
+
+YggUtils starts the server with [authlib-injector](https://github.com/yushijinhun/authlib-injector), a Java agent that enables a compatible custom Yggdrasil authentication service. YggUtils is only the launcher: it does not provide accounts, authenticate players, or host the service.
+
+## What you need
+
+1. A separately hosted authentication service that is compatible with authlib-injector.
+2. The URL for that service, in the format it expects authlib-injector to use.
+3. The same URL set as `authserver` in `YggUtils.yml`:
+
+   ```yaml title="YggUtils.yml"
+   authserver: https://auth.example.com
+   serverfile: paper.jar
+   ```
+
+YggUtils passes this value directly as the agent argument. It does not check the URL or contact the service itself to validate it.
+
+## The authlib-injector file
+
+YggUtils stores the agent at `meta/authlibinjector.jar`. If the file is absent or empty, YggUtils downloads authlib-injector **1.2.8** from its GitHub release before reading the config. If a non-empty file already exists at that path, the download is skipped.
+
+<Callout type="warn" title="Keep the agent file intact">
+  Removing `meta/authlibinjector.jar` makes YggUtils download it again on the next launch. A failed download prevents YggUtils from continuing.
+</Callout>
+
+## If authentication does not work
+
+- Confirm the service is running and reachable from the server host.
+- Check that `authserver` is the correct URL for your service and that the config contains no placeholder value.
+- Check the Minecraft server and authlib-injector documentation for compatibility requirements. YggUtils does not translate or validate authentication errors.
+
+See [Configuration](/docs/configuration) to review how YggUtils reads the URL.

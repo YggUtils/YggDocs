@@ -1,0 +1,31 @@
+---
+title: Run, control, and stop the server
+description: Use the forwarded console and understand how YggUtils handles server shutdowns and crashes.
+icon: Terminal
+---
+
+Start YggUtils from the directory containing `YggUtils.yml`:
+
+```bash title="Start the wrapper"
+java -jar YggUtils.jar
+```
+
+YggUtils launches the configured Minecraft server as a separate Java process. Its output is printed in the same terminal; server standard error is combined with standard output. Type a command and press Enter to send it to the server.
+
+## Stop normally
+
+Enter the server's `stop` command in the YggUtils console. When the server exits with code `0`, YggUtils exits too.
+
+## Automatic restart
+
+If the server process exits with a non-zero code, YggUtils prints the exit code, waits three seconds, and starts the same server command again. This repeats for each non-zero exit. A clean exit (`0`) ends the wrapper instead.
+
+<Callout type="warn" title="A restart is not a fix">
+  Repeated restarts can happen when the server keeps failing during startup. Check the server's output to find and fix the underlying problem; see [Troubleshooting](/docs/troubleshooting).
+</Callout>
+
+## Output and logs
+
+YggUtils prints server output to the console but does **not** create or maintain a log file. Use the Minecraft server's own logging configuration if you need persistent logs or log rotation.
+
+For exact process arguments and files, see the [advanced runtime reference](/docs/advanced/runtime-reference).

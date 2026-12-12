@@ -1,74 +1,56 @@
 ---
 title: Configuration
-description: Complete reference for YggUtils.yml — every field, type, default, and validation rule.
+description: Set the authentication service URL and server JAR path in YggUtils.yml.
 icon: Settings
 ---
 
-YggUtils is configured through a single YAML file — `YggUtils.yml` — located in the same directory you run the JAR from.
+YggUtils reads `YggUtils.yml` from its **working directory** (the directory you run the command from). If the file is missing, YggUtils creates it and exits:
 
-## Generating the Config
-
-If `YggUtils.yml` does not exist when YggUtils starts, it is created automatically and YggUtils exits immediately with code `0`:
-
-```yaml
-authserver: ''
-serverfile: ''
+```yaml title="Generated YggUtils.yml"
+authserver: https://auth.example.com
+serverfile: example.jar
 ```
 
-Fill in both fields and run YggUtils again.
+Edit both values before running YggUtils again.
 
-## Fields
+## Settings
 
 ### `authserver`
 
-| Property | Value |
-|---|---|
-| Type | `string` |
-| Required | Yes |
-| Default | *(empty)* |
+The URL passed to authlib-injector for your Yggdrasil-compatible authentication service. YggUtils passes the configured value through to the Java agent; use the URL format required by your service.
 
-The root URL of your Yggdrasil-compatible authentication server. This is passed directly to authlib-injector as the agent argument.
-
-```yaml
+```yaml title="Example"
 authserver: https://auth.example.com
 ```
 
-<Callout type="warn" title="Warning">
-  Provide only the root URL. Do not include a trailing path — authlib-injector appends the necessary API paths itself.
-</Callout>
+YggUtils does not test whether the service is reachable or valid before starting the server.
 
 ### `serverfile`
 
-| Property | Value |
-|---|---|
-| Type | `string` |
-| Required | Yes |
-| Default | *(empty)* |
+The server JAR path to launch. A relative path is resolved from the working directory. The path must exist, but YggUtils does not check whether the file is a valid server JAR.
 
-The filename of the Minecraft server JAR to launch, relative to the working directory.
-
-```yaml
-serverfile: server.jar
+```yaml title="JAR in the working directory"
+serverfile: paper.jar
 ```
 
-YggUtils verifies this file exists on disk before starting. If it does not exist, YggUtils exits with code `1`.
+You can use a relative subdirectory too:
 
-## Full Example
-
-```yaml
-authserver: https://auth.example.com
-serverfile: fabric-server-launch.jar
+```yaml title="JAR in a subdirectory"
+serverfile: server/paper.jar
 ```
 
-## Validation Rules
+## Validation and startup behavior
 
-| Condition | Behaviour | Exit Code |
-|---|---|---|
-| File does not exist | Config generated, prompts to fill it in | `0` |
-| `authserver` is empty | Warning printed, server not started | `0` |
-| `serverfile` is empty | Warning printed, server not started | `0` |
-| `serverfile` file not found on disk | Error printed | `1` |
+| Config state | What YggUtils does |
+| --- | --- |
+| `YggUtils.yml` is missing | Creates it with example values and exits. |
+| Either value is still the generated example value | Prints a configuration message and exits. |
+| Either value is empty | Prints a configuration message and exits. |
+| The `serverfile` path does not exist | Prints `Server JAR not found` and exits. |
+| Both values are set and the path exists | Starts the configured server process. |
 
-## Reconfiguring
+<Callout type="info" title="Downloads happen before config checks">
+  YggUtils checks for and downloads `meta/authlibinjector.jar` before it reads the config. A first run therefore needs access to GitHub even if you are only generating the config.
+</Callout>
 
-Edit `YggUtils.yml` directly and restart YggUtils to apply changes. To reset to a blank config, delete the file and run YggUtils once to regenerate it.
+To reconfigure, edit `YggUtils.yml` and run YggUtils again. See [Authentication](/docs/authentication) for what the URL should point to.
